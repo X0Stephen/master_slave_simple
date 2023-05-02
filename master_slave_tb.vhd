@@ -52,7 +52,8 @@ begin
   reset_n <= '0';              -- Reset_n : active on low 
   address <= "0000000000";
   wdata <= "00000000";
-  w_r <= '0';
+  w_r <= '0'; -- change
+  
 
   wait for 50 ns;
   reset_n <='1';             -- Reset_n : deactivated
@@ -68,11 +69,24 @@ begin
 
   wait until Ack <= '1';
   wait until rising_edge (clock);
-
   req <= '0'; 
   w_r <= '0';
   address <= "0000000010"; -- 10 au lieu de 00
   
+  wait for 10 ns;
+  --------------- Reading sequence -------------------
+  wait until rising_edge(clock);
+  req <= '1';
+  w_r <= '0';
+  address <= "0000000010";
+  
+  
+  wait until Ack <= '1';
+  wait until rising_edge (clock);
+  req <= '0';
+  w_r <= '0';
+  address <= "0000000010"; 
+
   wait for 50 ns;
   StopClock <= true;
   wait;

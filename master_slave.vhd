@@ -21,35 +21,33 @@ architecture RTL of master_slave is
   signal memo : memo_type;
  
 begin
-  memopro : process(clock, reset_n) is 
+  memopro : process(clock, reset_n,req) is 
   begin
     if reset_n = '0' then 
        ack <= '0';
        rdata <= (others => '0');
     
     else
-      if rising_edge(clock) then
-         if req = '1' then        -- Request
-            --ack <= '1';
-            if w_r = '1' then      -- Autorisation d'écriture 
-              memo(to_integer(unsigned(address))) <= wdata; -- écriture 
-              	if wdata = memo(to_integer(unsigned(address)))  then
-		 	if req = '0' then
-		        ack <= '0';
-			end if; 
-		else 
+	if rising_edge(clock) then
+		if req ='1' and w_r = '1' then
+		   memo(to_integer(unsigned(address))) <= wdata;    -- Ecriture 
+		   ack <= '1';		
+		elsif req ='1' and w_r = '0' then
+		   rdata <= memo(to_integer(unsigned(address))) ;   -- Lecture
 		   ack <= '1';
+	        elsif req = '0' then                                -- Pas de request
+	           ack <= '0';
 		end if;
-            else
-              rdata <= memo(to_integer(unsigned(address))) ;   -- lecture
-            end if;
-          else 
-	      ack <= '0';
-	  end if;
-		---ack <='0';	    
-          end if;
-      end if;  
+	else 
+		if req = '0' and w_r ='0' then 
+		   ack <= '0';
+	        end if;		
+	end if;
+        
+    end if;  
     
   end process;
+
+  
 
 end architecture RTL;
